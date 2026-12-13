@@ -1,0 +1,76 @@
+# Render Blueprint: free online deployment of TraceX.
+# Backend: Spring Boot in Docker (free web service). Frontend: Vite build on a free static site.
+# Database: MongoDB Atlas free cluster (connection string entered as SPRING_DATA_MONGODB_URI).
+services:
+  - type: web
+    name: tracex-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /actuator/health
+    autoDeploy: false
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "8081"
+      - key: SERVER_PORT
+        value: "8081"
+      # Fits the JVM into the free instance's 512 MB and shortens start-up
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRACE_TOKEN_SECRET
+        generateValue: true
+      - key: SEED_ENABLED
+        value: "true"
+      - key: BUSINESS_TIME_ZONE
+        value: Asia/Kolkata
+      - key: SPRING_DATA_MONGODB_URI
+        sync: false
+      - key: SEED_DEFAULT_PASSWORD
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: PUBLIC_TRACE_BASE_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+
+  - type: web
+    name: tracex-app
+    runtime: static
+    rootDir: frontend
+    # Skips the slow backdrop re-encode (prebuild); the encoded backdrops are already in git
+    buildCommand: npm ci && npx tsc -b && npx vite build
+    staticPublishPath: ./dist
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "20.20.2"
+      - key: VITE_API_BASE_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
