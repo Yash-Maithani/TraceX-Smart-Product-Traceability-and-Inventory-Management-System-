@@ -20,6 +20,8 @@ export interface AuthLayoutProps {
   documentTitle?: string;
   /** 'label': the sign-in form printed like a TraceX pack label over the full photo (login redesign). */
   layout?: 'split' | 'label';
+  /** Small top-right word on the label ("Staff sign-in", "Request access"); defaults to the sign-in one. */
+  labelKind?: string;
 }
 
 const FEATURE_ICONS = {
@@ -86,7 +88,8 @@ export function AuthLayout({
   backdropKey,
   wide = false,
   documentTitle,
-  layout = 'split'
+  layout = 'split',
+  labelKind
 }: AuthLayoutProps) {
   const location = useLocation();
   const resolvedKey = backdropKey ?? resolveBackdropKeyForPath(location.pathname);
@@ -150,7 +153,7 @@ export function AuthLayout({
               <section className={styles.label} aria-labelledby="auth-page-heading">
                 <div className={styles.labelHead}>
                   <span className={styles.labelBrand}>{L.brand}</span>
-                  <span className={styles.labelKind}>{L.kind}</span>
+                  <span className={styles.labelKind}>{labelKind ?? L.kind}</span>
                 </div>
                 <ol className={styles.labelRoute} aria-label={L.routeLabel}>
                   {L.route.map((step) => (

@@ -9,6 +9,7 @@ import { Button, Field, TextInput } from '../../components/ui';
 import { apiRequest, ApiError } from '../../api/client';
 import type { AccessRequestSummaryDto, UserRole } from '../../api/types';
 import { STRINGS } from '../../strings/en';
+import { AUTH_LAYOUT_STRINGS } from '../../strings/authLayout';
 import styles from './requestAccess.module.css';
 
 const CANONICAL_ROLES: readonly [UserRole, ...UserRole[]] = [
@@ -82,6 +83,8 @@ export function RequestAccessPage() {
 
   return (
     <AuthLayout
+      layout="label"
+      labelKind={AUTH_LAYOUT_STRINGS.label.kindRequestAccess}
       title={STRINGS.auth.requestAccessTitle}
       subtitle={STRINGS.auth.requestAccessSubtitle}
       footerLinks={<Link to="/login">{STRINGS.auth.backToLogin}</Link>}

@@ -72,13 +72,12 @@ test.describe('Phase 5.1 E2E Verification Suite (Checks 3–9: Per-Page Photo Ba
     browser
   }) => {
     const viewports = [
-      { width: 375, height: 812, expectedMediaHeight: 96 },
-      { width: 768, height: 1024, expectedMediaHeight: 160 },
-      { width: 1280, height: 800, expectedLeftRatio: 0.55 }
+      { width: 375, height: 812 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 800 }
     ] as const;
 
-    // The sign-in page uses the pack label layout (full photo), checked in P51-E2E-04; the other
-    // auth pages keep the side photo layout measured here.
+    // All access pages use the pack label layout over the full photo (sign-in is also checked in P51-E2E-04).
     const authPages = [
       { route: '/request-access', slug: 'request-access', key: 'auth' },
       { route: '/forgot-password', slug: 'forgot-password', key: 'auth-recovery' }
@@ -94,10 +93,10 @@ test.describe('Phase 5.1 E2E Verification Suite (Checks 3–9: Per-Page Photo Ba
 
         const metrics = await pageOn.evaluate((key) => {
           const media = document.querySelector(
-            `[data-testid="backdrop-side-media-${key}"]`
+            `[data-testid="backdrop-full-media-${key}"]`
           ) as HTMLElement;
           const root = document.querySelector(
-            `[data-testid="page-backdrop-side-${key}"]`
+            `[data-testid="page-backdrop-label-${key}"]`
           ) as HTMLElement;
           const mediaRect = media.getBoundingClientRect();
           const rootRect = root.getBoundingClientRect();
@@ -114,14 +113,8 @@ test.describe('Phase 5.1 E2E Verification Suite (Checks 3–9: Per-Page Photo Ba
         expect(metrics.scrollWidth <= metrics.clientWidth).toBe(true);
         expect(metrics.imagesActive).toBe('true');
 
-        if ('expectedMediaHeight' in vp) {
-          // Redesign R4: the photo band holds the product preview, so its height is a minimum
-          expect(metrics.mediaHeight).toBeGreaterThanOrEqual(vp.expectedMediaHeight);
-        } else {
-          expect(Math.abs(metrics.mediaWidth / metrics.rootWidth - vp.expectedLeftRatio)).toBeLessThan(
-            0.02
-          );
-        }
+        // The photo fills the whole page behind the label at every width
+        expect(metrics.mediaWidth).toBeGreaterThanOrEqual(metrics.rootWidth - 1);
 
         const fileName = `auth-${ap.slug}-images-on-${vp.width}.png`;
         await pageOn.screenshot({
@@ -159,7 +152,7 @@ test.describe('Phase 5.1 E2E Verification Suite (Checks 3–9: Per-Page Photo Ba
 
         const metrics = await pageOff.evaluate((key) => {
           const root = document.querySelector(
-            `[data-testid="page-backdrop-side-${key}"]`
+            `[data-testid="page-backdrop-label-${key}"]`
           ) as HTMLElement;
           return {
             scrollWidth: document.documentElement.scrollWidth,
@@ -194,7 +187,7 @@ test.describe('Phase 5.1 E2E Verification Suite (Checks 3–9: Per-Page Photo Ba
         await pageBlocked.setViewportSize({ width: vp.width, height: vp.height });
         await pageBlocked.goto(ap.route);
 
-        await expect(pageBlocked.getByTestId(`page-backdrop-side-${ap.key}`)).toHaveAttribute(
+        await expect(pageBlocked.getByTestId(`page-backdrop-label-${ap.key}`)).toHaveAttribute(
           'data-images-active',
           'false'
         );

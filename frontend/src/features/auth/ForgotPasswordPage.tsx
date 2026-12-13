@@ -7,6 +7,7 @@ import { AuthLayout, authStyles } from '../../layouts/AuthLayout';
 import { Button, Field, TextInput } from '../../components/ui';
 import { apiRequest, ApiError } from '../../api/client';
 import { STRINGS } from '../../strings/en';
+import { AUTH_LAYOUT_STRINGS } from '../../strings/authLayout';
 
 const forgotSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.')
@@ -55,6 +56,8 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout
+      layout="label"
+      labelKind={AUTH_LAYOUT_STRINGS.label.kindPassword}
       title={STRINGS.auth.forgotPasswordTitle}
       subtitle={STRINGS.auth.forgotPasswordSubtitle}
       footerLinks={

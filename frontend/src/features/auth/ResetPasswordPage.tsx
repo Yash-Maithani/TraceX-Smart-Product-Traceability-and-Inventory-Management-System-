@@ -7,6 +7,7 @@ import { AuthLayout, authStyles } from '../../layouts/AuthLayout';
 import { Button, Field, PasswordInput, TextInput } from '../../components/ui';
 import { apiRequest, ApiError } from '../../api/client';
 import { STRINGS } from '../../strings/en';
+import { AUTH_LAYOUT_STRINGS } from '../../strings/authLayout';
 
 const verifyResetOtpSchema = z.object({
   email: z.string().trim().email(STRINGS.auth.emailInvalid),
@@ -114,6 +115,8 @@ export function ResetPasswordPage() {
 
   return (
     <AuthLayout
+      layout="label"
+      labelKind={AUTH_LAYOUT_STRINGS.label.kindPassword}
       title={STRINGS.auth.resetPasswordTitle}
       subtitle={STRINGS.auth.resetPasswordSubtitle}
       footerLinks={<Link to="/login">{STRINGS.auth.backToLogin}</Link>}

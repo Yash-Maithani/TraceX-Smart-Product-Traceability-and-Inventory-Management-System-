@@ -20,6 +20,8 @@ export const AUTH_LAYOUT_STRINGS = {
   label: {
     brand: 'TraceX',
     kind: 'Staff sign-in',
+    kindRequestAccess: 'New account',
+    kindPassword: 'Password reset',
     route: ['Farm lot', 'Pack', 'Inspect', 'Dispatch'],
     routeLabel: 'What TraceX records for each batch',
     stubLabel: 'For shoppers',

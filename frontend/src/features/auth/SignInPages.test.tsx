@@ -44,15 +44,21 @@ describe('sign-in and access pages (UI fix wave 3)', () => {
     vi.useRealTimers();
   });
 
-  it('shows one Sign in button on the sign-in page, and the photo panel links only on other pages', () => {
+  it('shows one Sign in button on the sign-in page, and the other access pages use the same label', () => {
     const { unmount } = renderRoute('/login');
     expect(document.title).toBe('Sign in · TraceX');
     expect(screen.queryByTestId('auth-preview-sign-in')).toBeNull();
     expect(screen.getAllByRole('button', { name: STRINGS.auth.signInBtn })).toHaveLength(1);
     unmount();
 
-    renderRoute('/forgot-password');
-    expect(screen.getByTestId('auth-preview-sign-in')).toHaveAttribute('href', '/login');
+    const forgot = renderRoute('/forgot-password');
+    expect(screen.getByTestId('auth-label')).toHaveTextContent('Password reset');
+    expect(screen.queryByTestId('auth-preview')).toBeNull();
+    forgot.unmount();
+
+    renderRoute('/request-access');
+    expect(screen.getByTestId('auth-label')).toHaveTextContent('New account');
+    expect(screen.queryByTestId('auth-preview')).toBeNull();
   });
 
   it('prints the sign-in form as a pack label with a shopper stub and no product preview', () => {
