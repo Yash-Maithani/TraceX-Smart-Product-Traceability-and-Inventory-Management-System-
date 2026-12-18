@@ -70,7 +70,7 @@ The project is built in **phases** (0 to 14). Each phase has a log in `docs/prog
 | 12 | Legal pages, icons, animations and this guide |
 | 13 | Testing and hardening |
 | R1 to R7 | UI/UX redesign: design system, dashboard, batches, real photos and the public home page, dispatch and inspections, admin pages, final polish (`docs/progress/phase-r1.md` to `phase-r7.md`) |
-| 14 | Going live (not started yet) |
+| 14 | Going live: deployed on Render with MongoDB Atlas, live at https://tracex-app.onrender.com |
 
 `PROGRESS.md` is the full record. To read it quickly, look at the **Phase Table** at the top, then **Open Issues**, then the phase you care about.
 

@@ -4,6 +4,35 @@ TraceX is a batch-traceability and FEFO (First Expired, First Out) inventory-man
 The platform records product batches from farm-level raw-material sourcing through production, quality inspection, and warehouse dispatch.
 Consumers scanning a product QR code receive a public provenance and freshness verification page with zero personal data exposure.
 
+[![CI](https://github.com/Yash-Maithani/TraceX-Smart-Product-Traceability-and-Inventory-Management-System-/actions/workflows/ci.yml/badge.svg)](https://github.com/Yash-Maithani/TraceX-Smart-Product-Traceability-and-Inventory-Management-System-/actions/workflows/ci.yml)
+
+**Live demo:** [tracex-app.onrender.com](https://tracex-app.onrender.com) (API at [tracex-api-drmc.onrender.com](https://tracex-api-drmc.onrender.com/actuator/health)). Both run on Render's free plan, so the first request after a quiet spell can take up to a minute while the server wakes up.
+
+![TraceX dashboard](docs/screenshots/after/superadmin-dashboard-dark-1366.png)
+
+## Features
+
+- **Batch records:** factory managers record each batch with its product, farmer, village, quantity and pack date. TraceX works out the expiry date and assigns a code such as `TX-2026-10-014`.
+- **Quality inspection:** inspectors run an 8-point checklist and give a PASSED, FLAGGED or FAILED verdict. A failed batch goes on quality hold and cannot be dispatched.
+- **FEFO dispatch queue:** coordinators ship the batch closest to expiry first. Skipping ahead needs a written reason that is kept on record.
+- **Public QR trace page:** every batch gets a signed QR code. Anyone can scan it to see the product, dates and freshness, without the farmer's personal details.
+- **Bulk CSV import** with row-by-row validation.
+- **Roles and permissions** for factory managers, inspectors, coordinators, managers, admins and a super admin, checked by tests against [`docs/permission-matrix.csv`](docs/permission-matrix.csv).
+- **Live updates** over Server-Sent Events, with notifications, role channels and comments on batches and inspections.
+- **Account flows:** access requests reviewed by an admin, email activation, password reset, and optional Google sign-in.
+- **Optional AI dispatch audit**, switched on by an API key.
+- Light and dark themes, keyboard command palette, and layouts that work down to phone width.
+
+## Screenshots
+
+| FEFO dispatch queue | Batch detail |
+|---|---|
+| ![FEFO dispatch queue](docs/screenshots/after/superadmin-fefo-1366.png) | ![Batch detail](docs/screenshots/after/superadmin-batch-detail-active-1366.png) |
+| **Inspections** | **Public home page** |
+| ![Inspections](docs/screenshots/after/superadmin-inspections-1366.png) | ![Public home page](docs/screenshots/after/guest-home-1366-light.png) |
+
+More screens, at desktop and phone widths, are in [`docs/screenshots/after`](docs/screenshots/after/).
+
 ## Tech Stack
 
 - **Backend**: Java 21, Spring Boot 3.2, Spring Security 6 (stateless JWT + per-request `tokenVersion`), Spring Data MongoDB, Spring Mail, ZXing (QR generation), Springdoc OpenAPI
@@ -101,9 +130,16 @@ npx playwright test
 
 Before running the browser tests, build the backend jar (`.\mvnw.cmd clean verify` in `backend`), stop any dev server on port `5174`, run `scripts\e2e-reset.ps1`, and start the backend with `java -jar target/tracex-backend-1.0.0-SNAPSHOT.jar --spring.profiles.active=e2e` from `backend`.
 
+## Deployment
+
+The live demo is deployed from [`render.yaml`](render.yaml), a Render Blueprint: the backend runs as a Docker web service, the frontend as a static site, and the data lives in a free MongoDB Atlas cluster. Secrets are entered in the Render dashboard and are never stored in the repository. See the [deployment runbook](docs/deployment-runbook.md) for setting the first super admin in production.
+
+Every push to `main` runs the [CI workflow](.github/workflows/ci.yml): backend tests with coverage, then frontend type checks, lint and unit tests.
+
 ## Documentation
 
 - [Project Guide (`docs/project-guide.md`)](docs/project-guide.md): start here
+- [Deployment Runbook (`docs/deployment-runbook.md`)](docs/deployment-runbook.md)
 - [API Key Setup (`docs/setup/api-keys.md`)](docs/setup/api-keys.md)
 - [System Specification (`SPEC.md`)](SPEC.md)
 - [Design System (`DESIGN.md`)](DESIGN.md): colours, type, components and copy rules for the UI
