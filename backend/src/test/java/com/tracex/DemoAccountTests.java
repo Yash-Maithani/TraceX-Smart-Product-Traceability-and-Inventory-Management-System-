@@ -126,6 +126,23 @@ class DemoAccountTests {
     }
 
     @Test
+    @DisplayName("The demo account may run the read-only AI features but not the AI form filler")
+    void demoMayUseReadOnlyAi() throws Exception {
+        String token = "Bearer " + signIn("demo", DEMO_PASSWORD);
+        // The filter lets these through; with no AI key in tests the facts still come back
+        mockMvc.perform(post("/api/v1/ai/dispatch-audit").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(result -> assertThat(result.getResponse().getContentAsString()).doesNotContain("DEMO_READ_ONLY"));
+        mockMvc.perform(post("/api/v1/ai/ask").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"jam batches\"}"))
+                .andExpect(result -> assertThat(result.getResponse().getContentAsString()).doesNotContain("DEMO_READ_ONLY"));
+        mockMvc.perform(post("/api/v1/ai/inspection-draft").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("DEMO_READ_ONLY"));
+    }
+
+    @Test
     @DisplayName("The demo account cannot read the pages that list real people")
     void demoCannotReadPeople() throws Exception {
         String token = "Bearer " + signIn("demo", DEMO_PASSWORD);

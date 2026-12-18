@@ -116,13 +116,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
      */
     static boolean isAllowedForDemo(HttpServletRequest request) {
         String method = request.getMethod();
-        if (!"GET".equals(method) && !"HEAD".equals(method) && !"OPTIONS".equals(method)) {
-            return false;
-        }
         String path = request.getRequestURI();
         String contextPath = request.getContextPath();
         if (contextPath != null && !contextPath.isEmpty() && path.startsWith(contextPath)) {
             path = path.substring(contextPath.length());
+        }
+        if ("POST".equals(method) && DEMO_ALLOWED_POSTS.contains(path)) {
+            return true;
+        }
+        if (!"GET".equals(method) && !"HEAD".equals(method) && !"OPTIONS".equals(method)) {
+            return false;
         }
         for (String blocked : DEMO_BLOCKED_READS) {
             if (path.equals(blocked) || path.startsWith(blocked + "/")) {
@@ -131,6 +134,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
         return true;
     }
+
+    /**
+     * POSTs that only read: the AI dispatch summary and Ask TraceX change no data (the summary is
+     * cached in memory only) and are rate-limited per user, so the demo can show the AI features.
+     */
+    private static final java.util.Set<String> DEMO_ALLOWED_POSTS = java.util.Set.of(
+            "/api/v1/ai/dispatch-audit",
+            "/api/v1/ai/ask");
 
     private static final java.util.List<String> DEMO_BLOCKED_READS = java.util.List.of(
             "/api/v1/auth/users",
