@@ -17,7 +17,7 @@ Batch traceability, first-expired-first-out dispatch, quality inspection and pub
 
 </div>
 
-![TraceX sign-in page with the Try the demo button](docs/screenshots/showcase/login.png)
+![A 30-second tour: the demo sign-in, the dashboard, the AI dispatch summary, Ask TraceX and a public QR trace page](docs/screenshots/showcase/demo.gif)
 
 ## Contents
 
@@ -40,6 +40,14 @@ The live demo runs at **[tracex-app.onrender.com](https://tracex-app.onrender.co
 | `demo` | `TraceX-Demo-2026` |
 
 The demo account is read-only. It opens every screen a manager sees (dashboard, batches, dispatch queue, inspections, recalls, messages) and can run the AI dispatch summary and Ask TraceX, but the server refuses any change it asks for. It cannot see the team list or access requests, which hold real people's details.
+
+### Scan a real pack
+
+<img src="docs/screenshots/showcase/sample-qr.png" alt="QR code for a TraceX demo batch of Himalayan rock salt" width="160" align="right">
+
+This is the QR code TraceX printed for a demo batch of Himalayan rock salt. Scan it with your phone camera, or [open the trace page](https://tracex-app.onrender.com/trace/t/65YnbS4l_MkJAPx_GP20hg.3HQfydVjPQTCsZW_LAi--A), to see what a shopper sees: the product, where it came from, when it was packed, how fresh it is, and a way to report a problem. No sign-in needed, and the farmer's name is never shown.
+
+<br clear="right">
 
 Both the site and the API ([health check](https://tracex-api-drmc.onrender.com/actuator/health)) run on Render's free plan, so the first visit after a quiet spell can take up to a minute while the server wakes up.
 
