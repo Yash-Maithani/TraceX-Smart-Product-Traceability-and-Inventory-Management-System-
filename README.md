@@ -30,6 +30,7 @@ Batch traceability, first-expired-first-out dispatch, quality inspection and pub
 - [Running tests](#running-tests)
 - [Deployment](#deployment)
 - [Documentation](#documentation)
+- [License](#license)
 
 ## Try it
 
@@ -246,3 +247,7 @@ Every push to `main` runs the [CI workflow](.github/workflows/ci.yml): backend t
 - [Project Progress & Verification Log (`PROGRESS.md`)](PROGRESS.md)
 - [Permission Matrix (`docs/permission-matrix.csv`)](docs/permission-matrix.csv)
 - Historical, from before the rebuild (describe the old Node app, not this code): [`docs/BRIEF.md`](docs/BRIEF.md), [`docs/HANDOFF.md`](docs/HANDOFF.md)
+
+## License
+
+The code is released under the [MIT License](LICENSE), copyright (c) 2026 Yash Maithani. The photos in `frontend/design-assets` are not covered by it: each keeps its own licence (Unsplash, Pexels or Creative Commons), listed with its photographer in [`frontend/design-assets/backdrops.json`](frontend/design-assets/backdrops.json).
