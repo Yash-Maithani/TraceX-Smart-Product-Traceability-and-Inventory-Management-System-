@@ -15,6 +15,7 @@ import { fetchSetupStatus, signInWithGoogle } from '../../api/endpoints';
 import { SETUP_STRINGS } from '../../strings/setup';
 import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { isGoogleSignInEnabled } from '../../lib/googleIdentity';
+import { DEMO_PASSWORD, DEMO_USERNAME } from '../../auth/demo';
 
 const loginSchema = z.object({
   username: z.string().trim().min(1, STRINGS.auth.usernameRequired),
@@ -28,6 +29,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [demoLoading, setDemoLoading] = useState(false);
   const authReason = useSyncExternalStore(subscribeTokenChange, peekAuthReason, () => null);
 
   const {
@@ -39,6 +41,15 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { username: '', password: '' }
   });
+
+  const onTryDemo = async () => {
+    setDemoLoading(true);
+    try {
+      await onSubmit({ username: DEMO_USERNAME, password: DEMO_PASSWORD });
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
@@ -161,6 +172,22 @@ export function LoginPage() {
           {STRINGS.auth.signInBtn}
         </Button>
       </form>
+
+      <div className={authStyles.authFooterLinks} data-testid="login-demo-section">
+        <p className={authStyles.demoHint}>{STRINGS.auth.demoHint}</p>
+        <Button
+          type="button"
+          variant="secondary"
+          fullWidth
+          isLoading={demoLoading}
+          loadingText={STRINGS.auth.demoLoadingBtn}
+          disabled={isSubmitting}
+          onClick={() => void onTryDemo()}
+          data-testid="login-demo-btn"
+        >
+          {STRINGS.auth.demoBtn}
+        </Button>
+      </div>
 
       {isGoogleSignInEnabled() ? (
         <div className={authStyles.authFooterLinks} data-testid="login-google-section">

@@ -278,6 +278,17 @@
   margin: 0 auto;
 }
 
+/* Read-only demo account notice above every signed-in page */
+.demoBanner {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--status-warning-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  font-size: var(--text-sm);
+}
+
 /* Shown while a signed-in page loads for the first time */
 .pageLoading {
   display: grid;

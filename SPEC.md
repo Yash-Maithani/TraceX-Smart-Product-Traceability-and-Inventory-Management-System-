@@ -674,6 +674,7 @@ All responses use `/api/v1/` prefix.
 | `INTERNAL_ERROR` | 500 | Unexpected server error |
 | `LAST_SUPERADMIN` | 409 | Action would leave no active super-admin |
 | `SELF_MODIFICATION_NOT_ALLOWED` | 409 | Cannot modify or delete your own account |
+| `DEMO_READ_ONLY` | 403 | The public demo account asked for a change, or for a page that lists real people (team, access requests, inspector picker); it may only read |
 
 ### §6.3 — Endpoint Table
 

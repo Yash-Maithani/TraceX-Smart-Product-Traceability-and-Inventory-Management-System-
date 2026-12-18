@@ -224,6 +224,28 @@ describe('API Client, Token Store, Route Guards, and Auth Screens (Part D)', () 
     });
   });
 
+  it('signs in to the read-only demo account from the Try the demo button', async () => {
+    renderWithAuthRouter(['/login']);
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(
+        JSON.stringify({ success: false, code: 'DEMO_READ_ONLY', error: 'Demo unavailable' }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } }
+      )
+    );
+
+    fireEvent.click(screen.getByTestId('login-demo-btn'));
+
+    await waitFor(() => {
+      const loginCall = fetchSpy.mock.calls.find(([url]) => String(url).includes('/api/v1/auth/login'));
+      expect(loginCall).toBeDefined();
+      expect(JSON.parse(String(loginCall?.[1]?.body))).toMatchObject({ username: 'demo' });
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('login-error-banner')).toHaveTextContent('Demo unavailable');
+    });
+  });
+
   it('validates RequestAccessPage and displays server field errors under matching fields', async () => {
     renderWithAuthRouter(['/request-access']);
 

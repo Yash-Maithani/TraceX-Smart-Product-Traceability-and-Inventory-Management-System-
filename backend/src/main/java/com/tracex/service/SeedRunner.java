@@ -58,6 +58,11 @@ public class SeedRunner implements CommandLineRunner {
     @Value("${tracex.seed.default-password:}")
     private String defaultPassword;
 
+    @Value("${tracex.demo.password:}")
+    private String demoPassword;
+
+    public static final String DEMO_USERNAME = "demo";
+
     public SeedRunner(UserRepository userRepository, PasswordEncoder passwordEncoder,
                       AccessRequestRepository accessRequestRepository, AuditService auditService,
                       ProductRepository productRepository, BatchRepository batchRepository,
@@ -158,6 +163,31 @@ public class SeedRunner implements CommandLineRunner {
                     }
             );
         }
+        seedDemoUser();
+    }
+
+    /**
+     * The public read-only demo account. Its password is published in the README, so it is kept
+     * apart from SEED_DEFAULT_PASSWORD, and JwtAuthFilter refuses every change it asks for.
+     * Skipped when no demo password is configured.
+     */
+    public synchronized void seedDemoUser() {
+        if (demoPassword == null || demoPassword.isBlank()) {
+            return;
+        }
+        User demoUser = userRepository.findByUsername(DEMO_USERNAME).orElseGet(() -> new User(
+                DEMO_USERNAME, null, null, null, Role.MANAGER, false));
+        demoUser.setName("[DEMO] Read-only Visitor");
+        demoUser.setEmail("demo@tracex.demo");
+        demoUser.setRole(Role.MANAGER);
+        demoUser.setSuperAdmin(false);
+        demoUser.setSynthetic(true);
+        demoUser.setDemo(true);
+        demoUser.setPasswordHash(passwordEncoder.encode(demoPassword));
+        demoUser.setActive(true);
+        demoUser.setDeleted(false);
+        demoUser.setEmailVerified(true);
+        userRepository.save(demoUser);
     }
 
     public synchronized void seedAccessRequests() {

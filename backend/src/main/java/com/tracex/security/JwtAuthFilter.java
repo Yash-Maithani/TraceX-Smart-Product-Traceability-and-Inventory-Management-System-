@@ -94,6 +94,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
+        if (user.isDemo() && !isAllowedForDemo(request)) {
+            writeError(response, HttpStatus.FORBIDDEN, ErrorCode.DEMO_READ_ONLY,
+                    "This is a read-only demo account. Sign in with your own account to make changes.");
+            return;
+        }
+
         UserPrincipal principal = new UserPrincipal(user);
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
@@ -103,6 +109,34 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
+
+    /**
+     * The demo account may only read, and may not read the pages that list real people
+     * (team members, access requests, inspector picker), since anyone on the internet can use it.
+     */
+    static boolean isAllowedForDemo(HttpServletRequest request) {
+        String method = request.getMethod();
+        if (!"GET".equals(method) && !"HEAD".equals(method) && !"OPTIONS".equals(method)) {
+            return false;
+        }
+        String path = request.getRequestURI();
+        String contextPath = request.getContextPath();
+        if (contextPath != null && !contextPath.isEmpty() && path.startsWith(contextPath)) {
+            path = path.substring(contextPath.length());
+        }
+        for (String blocked : DEMO_BLOCKED_READS) {
+            if (path.equals(blocked) || path.startsWith(blocked + "/")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static final java.util.List<String> DEMO_BLOCKED_READS = java.util.List.of(
+            "/api/v1/auth/users",
+            "/api/v1/auth/requests",
+            "/api/v1/auth/directory",
+            "/api/v1/batches/inspectors");
 
     private void writeError(HttpServletResponse response, HttpStatus status, ErrorCode code, String message) throws IOException {
         writeError(response, status, code.name(), message);

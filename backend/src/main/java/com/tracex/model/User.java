@@ -31,6 +31,7 @@ public class User {
     private boolean isDeleted = false;
     private long tokenVersion = 0L;
     private boolean synthetic = false;
+    private boolean demo = false; // public read-only demo account: the backend refuses every change it asks for
 
     private boolean emailVerified = false;
 
@@ -182,6 +183,14 @@ public class User {
 
     public void setSynthetic(boolean synthetic) {
         this.synthetic = synthetic;
+    }
+
+    public boolean isDemo() {
+        return demo;
+    }
+
+    public void setDemo(boolean demo) {
+        this.demo = demo;
     }
 
     public boolean isEmailVerified() {

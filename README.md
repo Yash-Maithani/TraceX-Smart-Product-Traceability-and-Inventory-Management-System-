@@ -8,6 +8,16 @@ Consumers scanning a product QR code receive a public provenance and freshness v
 
 **Live demo:** [tracex-app.onrender.com](https://tracex-app.onrender.com) (API at [tracex-api-drmc.onrender.com](https://tracex-api-drmc.onrender.com/actuator/health)). Both run on Render's free plan, so the first request after a quiet spell can take up to a minute while the server wakes up.
 
+### Try it without an account
+
+Press **Try the demo** on the sign-in page, or sign in with:
+
+| Username | Password |
+|---|---|
+| `demo` | `TraceX-Demo-2026` |
+
+The demo account is read-only. It can open every screen a manager sees (dashboard, batches, dispatch queue, inspections, recalls, messages) but the server refuses any change it asks for, and it cannot see the team list or access requests, which hold real people's details. The public QR trace pages need no sign-in at all.
+
 ![TraceX dashboard](docs/screenshots/after/superadmin-dashboard-dark-1366.png)
 
 ## Features
@@ -90,6 +100,7 @@ npm run dev
 - `MAIL_FROM`
 - `GOOGLE_CLIENT_ID`
 - `GEMINI_API_KEY`
+- `DEMO_PASSWORD` (password of the public read-only `demo` account; the `prod` and `dev` profiles default to `TraceX-Demo-2026`, and setting it empty turns the account off)
 - `NVIDIA_API_KEY`
 
 The AI dispatch audit and Google sign-in stay hidden until their keys are set. See [docs/setup/api-keys.md](docs/setup/api-keys.md) for how to get the keys for free and where to put them. Never commit a `.env` file.

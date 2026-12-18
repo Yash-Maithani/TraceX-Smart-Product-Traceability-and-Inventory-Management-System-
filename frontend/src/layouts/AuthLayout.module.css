@@ -91,6 +91,13 @@
   font-size: var(--text-sm);
 }
 
+/* "Try the demo" under the sign-in form */
+.demoHint {
+  margin: 0;
+  width: 100%;
+  color: var(--text-secondary);
+}
+
 /* "Did not get the code? Resend code" under a code form (UI fix wave 3) */
 .resendRow {
   display: flex;

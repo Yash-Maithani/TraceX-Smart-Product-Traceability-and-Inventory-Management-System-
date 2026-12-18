@@ -26,6 +26,7 @@ import {
 import styles from './AppShell.module.css';
 import consoleStyles from '../components/ui/console.module.css';
 import { useAuth } from '../auth/AuthContext';
+import { isDemoUser } from '../auth/demo';
 import { useTheme } from '../hooks/useTheme';
 import { useLiveUpdates } from '../hooks/useLiveUpdates';
 import { usePreferencesSync } from '../hooks/usePreferencesSync';
@@ -114,7 +115,11 @@ export function AppShell() {
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const goPendingAt = useRef<number>(0);
 
-  const navItems = getEnabledNavRoutes(user).filter((item) => item.sidebar !== false);
+  const isDemo = isDemoUser(user);
+  // The demo account cannot open the team page (it lists real people), so it is not offered
+  const navItems = getEnabledNavRoutes(user).filter(
+    (item) => item.sidebar !== false && !(isDemo && item.path === '/team')
+  );
   const operationsItems = navItems.filter((item) => item.group === 'operations');
   const teamItems = navItems.filter((item) => item.group === 'team');
 
@@ -342,6 +347,11 @@ export function AppShell() {
           </header>
 
           <main id="main-content" tabIndex={-1} className={styles.mainContent}>
+            {isDemo ? (
+              <div role="status" className={styles.demoBanner} data-testid="demo-banner">
+                {STRINGS.auth.demoBanner}
+              </div>
+            ) : null}
             {/* Signed-in pages load on first visit (pages/appPages.ts) */}
             <Suspense
               fallback={
